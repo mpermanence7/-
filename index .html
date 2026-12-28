@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="data:,">
+    <title>小沅开关面板</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #101418;
+        color: #eef2f5;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        padding: 32px 18px calc(32px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      main { width: 100%; max-width: 560px; margin: 0 auto; }
+      h1 {
+        margin: 8px 0 6px;
+        font-size: 30px;
+        line-height: 1.25;
+        font-weight: 700;
+        letter-spacing: .01em;
+      }
+      .sub { margin: 0 0 26px; color: #9aa7b1; font-size: 15px; line-height: 1.6; }
+
+      .card {
+        background: #171d23;
+        border: 1px solid #262f38;
+        border-radius: 18px;
+        padding: 22px 20px;
+      }
+      .fields { display: grid; gap: 18px; }
+      label.field { display: block; }
+      label.field .label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 650; }
+      label.field .hint { display: block; margin-top: 7px; color: #8493a0; font-size: 13px; line-height: 1.55; }
+      input[type="password"], input[type="text"] {
+        width: 100%;
+        min-height: 54px;
+        padding: 12px 14px;
+        border: 1px solid #2c3742;
+        border-radius: 12px;
+        background: #101418;
+        color: #eef2f5;
+        font-size: 16px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        outline: none;
+      }
+      input[type="password"]::placeholder, input[type="text"]::placeholder { color: #5f6d79; }
+      input[type="password"]:focus, input[type="text"]:focus {
+        border-color: #6cb8ff;
+        box-shadow: 0 0 0 3px rgba(108, 184, 255, .22);
+      }
+      .note { margin: 18px 0 0; color: #9aa7b1; font-size: 14px; line-height: 1.65; }
+
+      button.primary {
+        width: 100%;
+        min-height: 60px;
+        margin-top: 22px;
+        border: 0;
+        border-radius: 14px;
+        background: #1fae4e;
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button.primary:active:not(:disabled) { background: #189a42; }
+      button.primary:focus-visible { outline: 3px solid #6cb8ff; outline-offset: 3px; }
+      button.primary:disabled { background: #2c3742; color: #93a3b0; cursor: wait; }
+
+      .switches {
+        background: #171d23;
+        border: 1px solid #262f38;
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 88px;
+        padding: 16px 20px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .row + .row { border-top: 1px solid #232c35; }
+      .row:active { background: #1b232c; }
+      .who { flex: 1 1 auto; min-width: 0; }
+      .who .name { display: block; font-size: 20px; font-weight: 650; line-height: 1.35; }
+      .who .code {
+        display: block;
+        margin-top: 2px;
+        color: #8493a0;
+        font-size: 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .state {
+        flex: 0 0 auto;
+        width: 34px;
+        text-align: right;
+        font-size: 16px;
+        font-weight: 650;
+        color: #35c759;
+      }
+      .row:has(input:not(:checked)) .state { color: #7d8a96; }
+      .switch { position: relative; flex: 0 0 auto; width: 78px; height: 46px; }
+      .switch input {
+        -webkit-appearance: none;
+        appearance: none;
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 999px;
+        background: #39434d;
+        cursor: pointer;
+        transition: background .18s ease;
+      }
+      .switch input::after {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #f4f7f9;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+        transition: transform .18s ease;
+      }
+      .switch input:checked { background: #1fae4e; }
+      .switch input:checked::after { transform: translateX(32px); }
+      .switch input:focus-visible { outline: 3px solid #6cb8ff; outline-offset: 3px; }
+
+      .who .dates { display:block; margin-top:3px; color:#6d7b88; font-size:12.5px; line-height:1.5; }
+      .del { flex:0 0 auto; border:1px solid #3a2b2b; background:transparent; color:#c98a8a;
+        border-radius:10px; padding:8px 10px; font-size:14px; font-family:inherit; cursor:pointer; }
+      .del:active { background:#2a1d1d; }
+      .addbox { margin-top:16px; background:#171d23; border:1px solid #262f38; border-radius:18px; padding:18px 20px; }
+      .addbox .title { font-size:17px; font-weight:650; margin:0 0 12px; }
+      .addbox .grid { display:grid; gap:12px; }
+      .addbox .hint { color:#8493a0; font-size:13px; line-height:1.55; margin:10px 0 0; }
+      button.add { width:100%; min-height:52px; margin-top:14px; border:1px solid #2c4a35; border-radius:12px;
+        background:#17301f; color:#8fe3a8; font-size:17px; font-weight:650; font-family:inherit; cursor:pointer; }
+      button.add:active { background:#1d3d28; }
+
+      #status {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border: 1px solid #262f38;
+        border-radius: 12px;
+        background: #141a20;
+        color: #b8c4ce;
+        font-size: 15px;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #status.ok { border-color: rgba(53, 199, 89, .45); color: #8fe3a8; }
+      #status.err { border-color: rgba(255, 99, 99, .5); color: #ffb3b3; }
+      #status:empty { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .switch input, .switch input::after { transition: none; }
+      }
+      @media (max-width: 420px) {
+        body { padding-top: 20px; }
+        h1 { font-size: 27px; }
+        .row { padding: 14px 16px; min-height: 82px; }
+        .switch { width: 72px; height: 44px; }
+        .switch input::after { width: 36px; height: 36px; }
+        .switch input:checked::after { transform: translateX(28px); }
+      }
+      .usage { display:block; color:#9fb0bd; font-size:12px; margin-top:2px; }
+      .quota { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; color:#9fb0bd; }
+      .quota input { width:76px; padding:4px 6px; border-radius:6px; border:1px solid #33404c;
+        background:#0d1117; color:#eef2f5; }
+      .over { color:#ff9c9c; font-weight:600; }
+      .msgs { margin-top:8px; border-top:1px solid #26313c; padding-top:8px; }
+      .msg { font-size:13px; line-height:1.5; padding:4px 0; word-break:break-word; }
+      .msg .mt { color:#7d8fa0; font-size:11px; margin-right:6px; }
+      .msg .md-in { color:#8fd0ff; } .msg .md-out { color:#a7e8a7; }
+      .more { margin-top:6px; }
+      .report-toggle { display:flex; align-items:center; gap:8px; margin:0 0 12px;
+        font-size:14px; }
+      .report-toggle .hint { color:#7d8fa0; font-size:12px; }
+
+      /* ===== 卡片网格视觉(2026-12-28) ===== */
+      body { background:
+        radial-gradient(900px 500px at 15% -5%, rgba(31,174,78,.20), transparent 60%),
+        radial-gradient(800px 480px at 90% 0%, rgba(64,120,255,.18), transparent 60%),
+        linear-gradient(160deg, #0c1116, #101820 55%, #0d141b); }
+      main { max-width: 1120px; }
+      h1 { font-size: 34px; background: linear-gradient(90deg,#eaf6ee,#9fd8ff);
+        -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .card, .addbox, #status, .report-toggle {
+        background: rgba(23,29,35,.72); backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255,255,255,.08); border-radius: 20px;
+        box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+      .report-toggle { padding: 14px 18px; }
+      .switches { display: grid; gap: 16px; background: transparent; border: 0;
+        overflow: visible;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); }
+      .row { display: block; min-height: 0; padding: 18px;
+        background: linear-gradient(155deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+        border: 1px solid rgba(255,255,255,.09); border-radius: 20px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.32);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        transition: transform .15s ease, box-shadow .15s ease; cursor: default; }
+      .row + .row { border-top: 1px solid rgba(255,255,255,.09); }
+      .row:hover { transform: translateY(-2px);
+        box-shadow: 0 16px 36px rgba(0,0,0,.42); }
+      .row:active { background: linear-gradient(155deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); }
+      .who .name { font-size: 21px; display: flex; align-items: center; gap: 8px; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto;
+        background: #5b6a76; }
+      .dot.on { background: #35c759; box-shadow: 0 0 0 4px rgba(53,199,89,.18), 0 0 12px rgba(53,199,89,.7); }
+      .dot.off { background: #5b6a76; }
+      .who .code { font-size: 12.5px; }
+      .who .dates { font-size: 12.5px; }
+      .usage { font-size: 13px; color: #c3d2de; margin-top: 8px; line-height: 1.6;
+        background: rgba(255,255,255,.045); border-radius: 12px; padding: 8px 10px; }
+      .quota { margin-top: 10px; }
+      .quota input { background: rgba(0,0,0,.25); }
+      .state { display: inline-block; width: auto; text-align: left;
+        margin: 14px 10px 0 0; vertical-align: middle; }
+      .switch { display: inline-block; vertical-align: middle; margin-top: 14px; }
+      .switch input:checked { background: linear-gradient(90deg,#1fae4e,#35c759); }
+      .del { margin: 14px 0 0 8px; border-radius: 999px; padding: 8px 14px;
+        border-color: rgba(255,255,255,.14); color: #c9d6e0;
+        background: rgba(255,255,255,.05); }
+      .del:hover { background: rgba(255,255,255,.11); }
+      .who .del { margin: 10px 0 0; }
+      /* 消息固定高度滚动框: 约显示5条, 内部上下滑滚, 加载再多格子高度稳定 */
+      .msgs { background: rgba(0,0,0,.22); border-radius: 14px; padding: 10px 12px;
+        height: 236px; max-height: 236px; overflow-y: auto; overflow-x: hidden;
+        overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+      .msgs::-webkit-scrollbar { width: 6px; }
+      .msgs::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22);
+        border-radius: 999px; }
+      .msgs::-webkit-scrollbar-track { background: transparent; }
+      .msgs .more { position: sticky; bottom: 0; }
+      button.primary { background: linear-gradient(90deg,#1fae4e,#2fbf71);
+        box-shadow: 0 10px 24px rgba(31,174,78,.35); border-radius: 16px; }
+      @media (max-width: 640px) {
+        .switches { grid-template-columns: 1fr; }
+        main { max-width: 560px; }
+        h1 { font-size: 28px; }
+      }
+      /* ===== 视觉: 统一配色/精致格子/优雅字体(2026-12-28) ===== */
+      body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", sans-serif;
+        letter-spacing: .01em; }
+      body { background:
+        radial-gradient(1100px 620px at 12% -8%, rgba(53,199,89,.16), transparent 60%),
+        radial-gradient(900px 560px at 92% 0%, rgba(77,163,255,.13), transparent 60%),
+        radial-gradient(700px 700px at 50% 115%, rgba(53,199,89,.08), transparent 65%),
+        linear-gradient(165deg, #0b1015 0%, #0e151d 48%, #0c1219 100%);
+        background-attachment: fixed; }
+      .row { background: linear-gradient(160deg,
+          rgba(255,255,255,.075), rgba(255,255,255,.028) 55%, rgba(53,199,89,.045));
+        border: 1px solid rgba(255,255,255,.1); border-radius: 22px;
+        box-shadow: 0 14px 34px rgba(0,0,0,.38),
+          inset 0 1px 0 rgba(255,255,255,.09); }
+      .row:hover { border-color: rgba(143,227,168,.35);
+        box-shadow: 0 20px 44px rgba(0,0,0,.48),
+          inset 0 1px 0 rgba(255,255,255,.12); }
+      .who .name { font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+      .who .code { color: #7e93a5; letter-spacing: .04em; }
+      .who .dates { color: #8296a7; }
+      .who .deployed { display: block; margin-top: 6px; font-size: 14.5px;
+        font-weight: 700; color: #8fe3a8; letter-spacing: .02em; }
+      .who .deployed.none { color: #e0b36a; font-weight: 650; }
+      .usage { background: rgba(0,0,0,.24); border: 1px solid rgba(255,255,255,.06);
+        border-radius: 14px; padding: 9px 12px; }
+      body { position: relative; overflow-x: hidden; }
+      body::before, body::after { content: ""; position: fixed; border-radius: 50%;
+        filter: blur(90px); opacity: .5; pointer-events: none; z-index: 0; }
+      body::before { width: 520px; height: 520px; left: -160px; top: -180px;
+        background: radial-gradient(circle, rgba(53,199,89,.55), transparent 65%); }
+      body::after { width: 560px; height: 560px; right: -200px; top: 22%;
+        background: radial-gradient(circle, rgba(77,163,255,.42), transparent 65%); }
+      main { position: relative; z-index: 1; }
+      h1 { font-weight: 750; letter-spacing: .03em;
+        background: linear-gradient(90deg,#eafff0,#a9dcff);
+        -webkit-background-clip: text; background-clip: text; }
+      h1::before { content: "🌿 "; -webkit-text-fill-color: initial; }
+      .row { overflow: hidden; }
+      .row::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+        background: linear-gradient(90deg,#1fae4e,#35c759,#8fe3a8); opacity: .9; }
+      .row { position: relative; transition: transform .18s ease, box-shadow .18s ease; }
+      .row:hover { transform: translateY(-4px) scale(1.008); }
+      .avatar { width: 42px; height: 42px; border-radius: 14px; flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 21px; background: linear-gradient(145deg, rgba(53,199,89,.32), rgba(77,163,255,.2));
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 6px 16px rgba(0,0,0,.3); }
+      .badge { display: inline-block; padding: 2px 9px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 650; line-height: 1.5; margin-left: 6px;
+        vertical-align: middle; background: rgba(255,255,255,.09); color: #c9d6e0;
+        border: 1px solid rgba(255,255,255,.14); }
+      .badge.on { background: rgba(53,199,89,.2); color: #8fe3a8;
+        border-color: rgba(53,199,89,.45); }
+      .badge.off { background: rgba(255,255,255,.06); color: #93a3b0; }
+      .badge.warn { background: rgba(255,159,67,.18); color: #ffc98a;
+        border-color: rgba(255,159,67,.45); }
+      .badge.new { background: rgba(53,199,89,.14); color: #a9e8bc;
+        border-color: rgba(53,199,89,.35); }
+      .del { transition: background .15s ease, transform .15s ease; }
+      .del:hover { transform: translateY(-1px); }
+      button.primary { transition: transform .15s ease, box-shadow .15s ease; }
+      button.primary:hover:not(:disabled) { transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(31,174,78,.45); }
+      .media-chip { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px 0;
+        padding: 7px 10px; border-radius: 12px; font-size: 12.5px;
+        background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+      .media-chip .mf { flex: 1 1 auto; min-width: 0; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap; color: #dbe7f0; }
+      .media-chip .ms { color: #8fa3b3; flex: 0 0 auto; }
+      .media-chip button { flex: 0 0 auto; margin: 0; padding: 5px 12px;
+        border-radius: 999px; border: 1px solid rgba(143,208,255,.45);
+        background: rgba(64,120,255,.22); color: #cfe9ff; font-size: 12.5px;
+        font-family: inherit; cursor: pointer; }
+      .media-chip button:hover:not(:disabled) { background: rgba(64,120,255,.38); }
+      .media-chip button:disabled { opacity: .55; cursor: wait; }
+      .media-preview { display: block; max-width: 100%; max-height: 320px;
+        border-radius: 14px; margin: 8px 0 2px;
+        box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+      @media (prefers-reduced-motion: reduce) {
+        .row, .del, button.primary { transition: none; }
+        .row:hover { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>小沅开关面板</h1>
+      <p class="sub" id="sub">设置一次密码，生成锁定版放桌面，之后只输密码就能拨开关。</p>
+
+      <!-- 设置模式：只用一次 -->
+      <form class="card" id="setup" autocomplete="off">
+        <div class="fields">
+          <label class="field" for="setup-password">
+            <span class="label">设置密码</span>
+            <input type="password" id="setup-password" placeholder="自己定一个密码" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+            <span class="hint">至少 6 位。以后打开面板就输这个密码，忘了只能重新设置。</span>
+          </label>
+          <label class="field" for="setup-confirm">
+            <span class="label">确认密码</span>
+            <input type="password" id="setup-confirm" placeholder="再输一次" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+          </label>
+          <label class="field" for="setup-token">
+            <span class="label">粘贴 GitHub 写入令牌</span>
+            <input type="password" id="setup-token" placeholder="粘贴写入令牌" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <span class="hint">Contents 读写权限，只给 clawbot-control 这一个仓库的那个令牌。</span>
+          </label>
+          <label class="field" for="setup-secret">
+            <span class="label" style="display:none">签名密钥已预填</span>
+            <input type="password" id="setup-secret" style="display:none" placeholder="粘贴签名密钥" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <span class="hint">只在设置时填这一次，会加密进锁定版，之后不用再填。</span>
+          </label>
+        </div>
+        <button type="submit" class="primary" id="setup-btn">设置并生成锁定面板</button>
+        <p class="note">点完会下载一个锁定版面板，把它放桌面。之后双击打开，只输密码就能控制各个号（可任意添加账号），不用再填令牌。这个设置版用完请删掉，不要发给别人。</p>
+      </form>
+
+      <!-- 锁定模式：只输密码 -->
+      <form class="card" id="unlock" autocomplete="off" hidden="">
+        <div class="fields">
+          <label class="field" for="unlock-password">
+            <span class="label">密码</span>
+            <input type="password" id="unlock-password" placeholder="输入密码" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+          </label>
+        </div>
+        <button type="submit" class="primary" id="unlock-btn">解锁</button>
+      </form>
+
+      <!-- 解锁后：任意多账号开关 -->
+      <section id="panel" hidden="">
+        <label class="report-toggle">
+          <input type="checkbox" id="report-content" checked="">
+          <span>上报消息内容</span>
+          <span class="hint">无缓存：不点「消息」绝不请求/回传聊天记录，面板不存任何消息/文件（刷新或关闭即清，打开只有账号格子与计数）。开：点「消息」才实时请求5条摘要，图片/文件点「获取」才传到你的私有仓库供下载/预览，看完收起或超时自动清除。关：只报计数。改完点「应用」生效。</span>
+        </label>
+        <div class="switches" id="switches"></div>
+        <div class="addbox">
+          <p class="title">添加账号</p>
+          <div class="grid">
+            <input type="text" id="add-id" placeholder="英文标识，如 xiaoyuan00007" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input type="text" id="add-label" placeholder="中文备注，如 小沅00007" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <button type="button" class="add" id="add-btn">添加账号</button>
+          <p class="hint">账号按小沅00001、小沅00002……顺延编号，已预置六个，不够点添加自动顺延下一个（可改名）。新号部署时运行 remote-auto-claim 会自动认领最小未认领编号，不用记编号；加完点「应用」才写入并生效。删除已部署账号=停用该微信助手（同关开关且更彻底，应用后永久暂停、原号不复活）。每行可设总额度上限（0=不限），按累计收到消息数计、不按天重置，累计达上限自动暂停回复，调高上限或设0不限即恢复。用量只报消息/任务计数，真实 token 额度百分比各账号内部读不到、无法上报。</p>
+        </div>
+        <button type="button" class="primary" id="apply">应用</button>
+      </section>
+
+      <div id="status" role="status" aria-live="polite"></div>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // In the locked copy this placeholder is replaced with the encrypted
+        // bundle {salt, iv, data, iterations} (base64). Null = setup mode.
+        var LOCKED = {"salt":"fdPRVKPDyxfTzJJCoqpo/w==","iv":"pEvqFVE7RMLu+DDz","data":"tuScKVzbdJPkyuAT3wkUD2IggLuAVSvOfHE2KJ6Hn33IUPN9NxWUAyYc1agBllUwbNa22WSZxfoEraqFt6PWw1JnuNx/NcxUVRe82D/DwnDHh6qAXn8TKm00z+N1eAWHHkIuNbZTit7eXzjGcvX3038o3bJkgUi8eoMgPcwWLRdtQ7y4D3UFEBkrL8mjv3OJCUb7dKxoJ1Pj0tRAKiR2jkuDdqw9H5XhcrGWU5g7TbnmVCLN52QkZ7SWPVwL4BrOlGe7dux/2TOjBYSMc5C6mA==","iterations":600000};
+
+
+        var CONTENTS_URL =
+          "https://api.github.com/repos/mpermanence7/clawbot-control/contents/switch.json?ref=main";
+        var PBKDF2_ITERATIONS = 600000;
+
+        var subEl = document.getElementById("sub");
+        var setupEl = document.getElementById("setup");
+        var unlockEl = document.getElementById("unlock");
+        var panelEl = document.getElementById("panel");
+        var statusEl = document.getElementById("status");
+        var applyBtn = document.getElementById("apply");
+
+        function pad5(n) { return String(n).padStart(5, "0"); }
+        function defaultAccounts() {
+          var out = [];
+          for (var i = 1; i <= 6; i++) {
+            out.push({ id: "xiaoyuan" + pad5(i), label: "小沅" + pad5(i), enabled: true,
+              added_at: null, changed_at: null, loadedEnabled: true, isNew: false,
+              claimed: i === 1, claimed_at: null, deployed_at: null, claim_id: null, quota: 0, status: null, showMsgs: 0, msgsShown: [], msgOffset: 0, msgWaiting: false, msgNote: "", mediaBusy: null, mediaNote: "", previewUrl: null, previewName: "" });
+          }
+          return out;
+        }
+        // accounts: [{id,label,enabled,added_at,changed_at,loadedEnabled,isNew,claimed,claimed_at,claim_id}]
+        // 本机现有实例 instance_id=main 对应小沅00001：写回时同步 main 条目，不中断现运行。
+        var accounts = defaultAccounts();
+        function nextNumber() {
+          var max = 0;
+          accounts.forEach(function (a) {
+            var m = /^xiaoyuan(\d+)$/.exec(a.id);
+            if (m) max = Math.max(max, parseInt(m[1], 10));
+          });
+          return max + 1;
+        }
+        function prefillAdd() {
+          var count = accounts.filter(function (a) {
+            return /^xiaoyuan\d+$/.test(a.id);
+          }).length;
+          document.getElementById("add-id").value = "xiaoyuan" + pad5(nextNumber());
+          document.getElementById("add-label").value = "小沅" + pad5(count + 1);
+        }
+        var remoteDefaultEnabled = true;
+        var reportContent = true;
+        // 删除=停用墓碑: 已写入 switch.json 的 revoked_claims + 本次待应用的删除
+        var revokedClaims = [];
+        var pendingRevoked = [];
+        var switchesEl = document.getElementById("switches");
+
+        // Decrypted credentials live in memory only, never stored.
+        var credentials = null;
+
+        try {
+          localStorage.removeItem("cb_token");
+          localStorage.removeItem("cb_secret");
+        } catch (e) { /* ignore */ }
+
+        function setStatus(text, kind) {
+          statusEl.textContent = text;
+          statusEl.className = kind || "";
+        }
+
+        // 显示编号按顺序重排补齐（删号后后面前移、不留空号），
+        // 但底层 instance_id 稳定不变，已部署实例始终对得上开关。
+        function displayLabel(acct) {
+          if (!/^xiaoyuan\d+$/.test(acct.id)) return acct.label || acct.id;
+          if (acct.label && !/^小沅\d+$/.test(acct.label)) return acct.label; // 自定义名不重排
+          var pos = 0;
+          for (var i = 0; i < accounts.length; i++) {
+            if (/^xiaoyuan\d+$/.test(accounts[i].id)) pos++;
+            if (accounts[i] === acct) break;
+          }
+          return "小沅" + pad5(pos);
+        }
+
+        function fmtDate(iso) {
+          if (!iso) return "—";
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return "—";
+          function pad(n) { return String(n).padStart(2, "0"); }
+          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+            " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        }
+
+        function render() {
+          switchesEl.innerHTML = "";
+          accounts.forEach(function (acct) {
+            var row = document.createElement("div");
+            row.className = "row";
+            var who = document.createElement("span"); who.className = "who";
+            var name = document.createElement("span"); name.className = "name";
+            var dot = document.createElement("span");
+            var _ls = acct.status && acct.status.last_seen_at
+              ? Date.parse(acct.status.last_seen_at) : 0;
+            var _online = _ls && (Date.now() - _ls < 900000);
+            dot.className = "dot " + (_online ? "on" : "off");
+            dot.title = _online ? "在线" : "离线/未上报";
+            var avatar = document.createElement("span");
+            avatar.className = "avatar"; avatar.textContent = "🌿";
+            name.appendChild(avatar);
+            name.appendChild(dot);
+            name.appendChild(document.createTextNode(displayLabel(acct)));
+            var badge = document.createElement("span");
+            badge.className = "badge " + (_online ? "on" : "off");
+            badge.textContent = _online ? "在线" : "离线";
+            name.appendChild(badge);
+            var badge2 = document.createElement("span");
+            badge2.className = "badge " + (acct.claimed ? "new" : "warn");
+            badge2.textContent = acct.claimed ? "已部署" : "未部署";
+            name.appendChild(badge2);
+            var code = document.createElement("span"); code.className = "code";
+            code.textContent = "底层标识 " + acct.id;
+            var deployed = document.createElement("span");
+            deployed.className = "deployed" + (acct.claimed ? "" : " none");
+            deployed.textContent = acct.claimed
+              ? ((acct.deployed_at || acct.claimed_at)
+                  ? "已部署时间 " + fmtDate(acct.deployed_at || acct.claimed_at)
+                  : "已部署时间 缺失（部署未完成）")
+              : "未部署";
+            var dates = document.createElement("span"); dates.className = "dates";
+            dates.textContent = "添加 " + fmtDate(acct.added_at) +
+              " · 最近变更 " + fmtDate(acct.changed_at);
+            who.appendChild(name); who.appendChild(code);
+            who.appendChild(deployed); who.appendChild(dates);
+            var usage = document.createElement("span"); usage.className = "usage";
+            var st = acct.status;
+            if (st) {
+              usage.textContent = "最后在线 " + fmtDate(st.last_seen_at) +
+                " · 今日消息 " + (st.today_received || 0) +
+                " · 今日任务 " + (st.today_tasks || 0) +
+                " · 今日回复 " + (st.today_replies || 0) +
+                " · 累计消息 " + (st.total_received || 0);
+              if (acct.quota > 0 && (st.total_received || 0) >= acct.quota) {
+                var over = document.createElement("span");
+                over.className = "over"; over.textContent = " · 已达总额度上限";
+                usage.appendChild(over);
+              }
+            } else {
+              usage.textContent = "最后在线 — · 今日消息 — · 今日任务 —";
+            }
+            who.appendChild(usage);
+            var quotaBox = document.createElement("span"); quotaBox.className = "quota";
+            var qLabel = document.createElement("span");
+            qLabel.textContent = "总额度上限（0=不限）" +
+              (acct.status ? " · 已用 " + (acct.status.total_received || 0) +
+                " / " + (acct.quota > 0 ? acct.quota : "不限") : "");
+            var qInput = document.createElement("input");
+            qInput.type = "number"; qInput.min = "0"; qInput.step = "1";
+            qInput.value = acct.quota || 0;
+            qInput.setAttribute("aria-label", displayLabel(acct) + "总额度上限");
+            qInput.addEventListener("change", function () {
+              var v = parseInt(qInput.value, 10);
+              acct.quota = (isNaN(v) || v < 0) ? 0 : v;
+              qInput.value = acct.quota;
+              setStatus("已设「" + displayLabel(acct) + "」总额度上限 " +
+                (acct.quota || "不限") + "，点「应用」后写入生效。", "");
+            });
+            quotaBox.appendChild(qLabel); quotaBox.appendChild(qInput);
+            who.appendChild(quotaBox);
+            // 消息按需实时获取：点「消息」写 msg_request 请求5条，实例轮询
+            // (约60秒内)回写后显示；「加载更多」offset+5 再请求5条。
+            var msgBtn = document.createElement("button");
+            msgBtn.type = "button"; msgBtn.className = "del more";
+            msgBtn.textContent = acct.showMsgs > 0 ? "收起消息" : "消息";
+            msgBtn.addEventListener("click", function () {
+              if (acct.showMsgs > 0) { closeMessages(acct); return; }
+              acct.showMsgs = 1; acct.msgsShown = []; acct.msgOffset = 0; acct.msgScroll = 0;
+              render();
+              requestMessages(acct, 0);
+            });
+            who.appendChild(msgBtn);
+            if (acct.showMsgs > 0) {
+              var msgs = document.createElement("div"); msgs.className = "msgs";
+              if (!reportContent) {
+                msgs.textContent = "已关闭上报消息内容，只显示计数。";
+              } else {
+                acct.msgsShown.forEach(function (m) {
+                  var line = document.createElement("div"); line.className = "msg";
+                  var mt = document.createElement("span"); mt.className = "mt";
+                  mt.textContent = m.ts ? fmtDate(new Date(m.ts * 1000).toISOString()) : "—";
+                  var md = document.createElement("span");
+                  md.className = m.dir === "out" ? "md-out" : "md-in";
+                  md.textContent = m.dir === "out" ? "发 " : "收 ";
+                  line.appendChild(mt); line.appendChild(md);
+                  line.appendChild(document.createTextNode(String(m.text || "")));
+                  (Array.isArray(m.media) ? m.media : []).forEach(function (med) {
+                    var chip = document.createElement("div");
+                    chip.className = "media-chip";
+                    var isImg = /image|图片|photo/i.test(String(med.kind || "")) ||
+                      /\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(String(med.filename || ""));
+                    var mf = document.createElement("span"); mf.className = "mf";
+                    mf.textContent = (isImg ? "🖼️ " : "📎 ") +
+                      String(med.filename || "文件");
+                    mf.title = mf.textContent;
+                    var ms = document.createElement("span"); ms.className = "ms";
+                    ms.textContent = fmtSize(med.size);
+                    var getBtn = document.createElement("button");
+                    getBtn.type = "button";
+                    getBtn.textContent = acct.mediaBusy === med.media_id
+                      ? "获取中…" : "获取";
+                    getBtn.disabled = !!acct.mediaBusy;
+                    getBtn.addEventListener("click", function () {
+                      requestMedia(acct, med);
+                    });
+                    chip.appendChild(mf); chip.appendChild(ms);
+                    chip.appendChild(getBtn);
+                    line.appendChild(chip);
+                  });
+                  msgs.appendChild(line);
+                });
+                if (acct.previewUrl) {
+                  var img = document.createElement("img");
+                  img.className = "media-preview";
+                  img.src = acct.previewUrl;
+                  img.alt = acct.previewName || "图片预览";
+                  msgs.appendChild(img);
+                }
+                if (acct.mediaNote) {
+                  var mnote = document.createElement("div"); mnote.className = "msg";
+                  mnote.textContent = acct.mediaNote;
+                  msgs.appendChild(mnote);
+                }
+                if (acct.msgWaiting) {
+                  var wait = document.createElement("div"); wait.className = "msg";
+                  var lastSeen = st && st.last_seen_at ? Date.parse(st.last_seen_at) : 0;
+                  wait.textContent = (lastSeen && Date.now() - lastSeen > 900000)
+                    ? "该号最后上报 " + fmtDate(st.last_seen_at) + "，等待它回写历史消息…"
+                    : "已发出请求，等待该号回写历史消息（约60秒内）…";
+                  msgs.appendChild(wait);
+                } else if (acct.msgNote) {
+                  var note = document.createElement("div"); note.className = "msg";
+                  note.textContent = acct.msgNote;
+                  msgs.appendChild(note);
+                }
+                var total = st && typeof st.msg_total === "number" ? st.msg_total : null;
+                if (!acct.msgWaiting && acct.msgsShown.length &&
+                    (total === null || acct.msgsShown.length < total)) {
+                  var moreBtn = document.createElement("button");
+                  moreBtn.type = "button"; moreBtn.className = "del more";
+                  moreBtn.textContent = "加载更多" + (total !== null
+                    ? "（" + acct.msgsShown.length + "/" + total + "）" : "");
+                  moreBtn.addEventListener("click", function () {
+                    requestMessages(acct, acct.msgOffset + 5);
+                  });
+                  msgs.appendChild(moreBtn);
+                }
+              }
+              who.appendChild(msgs);
+              // 重渲染不丢滚动位置(轮询刷新时不跳回顶部)
+              msgs.addEventListener("scroll", function () {
+                acct.msgScroll = msgs.scrollTop;
+              });
+              if (acct.msgScroll) {
+                requestAnimationFrame(function () {
+                  msgs.scrollTop = acct.msgScroll || 0;
+                });
+              }
+            }
+            var state = document.createElement("span"); state.className = "state";
+            state.textContent = acct.enabled ? "开" : "关";
+            var sw = document.createElement("span"); sw.className = "switch";
+            var input = document.createElement("input");
+            input.type = "checkbox"; input.checked = !!acct.enabled;
+            input.setAttribute("aria-label", displayLabel(acct) + "开关");
+            input.addEventListener("change", function () {
+              acct.enabled = input.checked;
+              state.textContent = input.checked ? "开" : "关";
+            });
+            sw.appendChild(input);
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "del"; del.textContent = "删除";
+            del.addEventListener("click", function () {
+              if (acct.id === "xiaoyuan00001") {
+                setStatus("小沅00001 是本机号，不能删除（关它用开关）。", "err"); return;
+              }
+              if (accounts.length <= 1) { setStatus("至少保留一个账号。", "err"); return; }
+              if (!window.confirm("删除「" + displayLabel(acct) + "」（底层标识 " + acct.id +
+                  "）？\n后面账号的显示编号会自动前移补齐、不留空号，底层标识不变。" +
+                  (acct.claimed
+                    ? "\n⚠️ 这是已部署账号：删除=停用这个微信助手（跟关开关一样、且更彻底）。点「应用」后约一分钟内它将永久暂停收发、不能再用；编号释放后可被新号重新认领，但原号不会复活，想恢复只能重新部署认领新号。"
+                    : "\n该号未部署，删除只是移除这个格子。") +
+                  "\n点「应用」后写入生效。")) return;
+              if (acct.claimed && acct.claim_id) {
+                pendingRevoked.push({ claim_id: acct.claim_id,
+                  instance_id: acct.id,
+                  revoked_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z") });
+              }
+              accounts = accounts.filter(function (a) { return a !== acct; });
+              render(); prefillAdd();
+              setStatus("已删除，编号已前移补齐，点「应用」后写入生效。", "");
+            });
+            var ren = document.createElement("button");
+            ren.type = "button"; ren.className = "del"; ren.textContent = "改名";
+            ren.addEventListener("click", function () {
+              var v = window.prompt("给「" + displayLabel(acct) + "」（底层标识 " + acct.id + "）改备注名：", displayLabel(acct));
+              if (v === null) return;
+              v = v.trim();
+              if (!v) { setStatus("备注名不能为空。", "err"); return; }
+              acct.label = v; render();
+              setStatus("已改名为「" + v + "」，点「应用」后写入生效。", "");
+            });
+            row.appendChild(who); row.appendChild(state);
+            row.appendChild(sw); row.appendChild(ren); row.appendChild(del);
+            switchesEl.appendChild(row);
+          });
+        }
+
+        document.getElementById("add-btn").addEventListener("click", function () {
+          var idEl = document.getElementById("add-id");
+          var labelEl = document.getElementById("add-label");
+          var id = idEl.value.trim();
+          var label = labelEl.value.trim();
+          if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(id)) {
+            setStatus("英文标识要以字母开头，只用字母、数字、下划线、横线，如 xiaoyuan00007。", "err");
+            idEl.focus(); return;
+          }
+          if (accounts.some(function (a) { return a.id === id; })) {
+            setStatus("标识 " + id + " 已经有了，换一个。", "err");
+            idEl.focus(); return;
+          }
+          var now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+          accounts.push({ id: id, label: label || id, enabled: true,
+            added_at: now, changed_at: now, loadedEnabled: null, isNew: true,
+            claimed: false, claimed_at: null, deployed_at: null, claim_id: null, quota: 0, status: null, showMsgs: 0, msgsShown: [], msgOffset: 0, msgWaiting: false, msgNote: "", mediaBusy: null, mediaNote: "", previewUrl: null, previewName: "" });
+          render(); prefillAdd();
+          setStatus("已添加「" + (label || id) + "」（" + id + "），点「应用」后写入生效。新号部署时运行 remote-auto-claim 会自动认领最小未认领编号，不用记编号。", "ok");
+        });
+
+        // ---------- crypto helpers ----------
+
+        function bytesToBase64(bytes) {
+          var binary = "";
+          var chunk = 0x8000;
+          for (var i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          return btoa(binary);
+        }
+
+        function base64ToBytes(b64) {
+          var binary = atob(b64);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return bytes;
+        }
+
+        function deriveKey(password, salt, iterations) {
+          var enc = new TextEncoder();
+          return crypto.subtle
+            .importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"])
+            .then(function (baseKey) {
+              return crypto.subtle.deriveKey(
+                { name: "PBKDF2", salt: salt, iterations: iterations, hash: "SHA-256" },
+                baseKey,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["encrypt", "decrypt"]
+              );
+            });
+        }
+
+        function encryptPayload(password, payload) {
+          var salt = crypto.getRandomValues(new Uint8Array(16));
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          return deriveKey(password, salt, PBKDF2_ITERATIONS).then(function (key) {
+            return crypto.subtle
+              .encrypt(
+                { name: "AES-GCM", iv: iv },
+                key,
+                new TextEncoder().encode(JSON.stringify(payload))
+              )
+              .then(function (cipher) {
+                return {
+                  salt: bytesToBase64(salt),
+                  iv: bytesToBase64(iv),
+                  data: bytesToBase64(new Uint8Array(cipher)),
+                  iterations: PBKDF2_ITERATIONS
+                };
+              });
+          });
+        }
+
+        function decryptPayload(password, bundle) {
+          return deriveKey(
+            password,
+            base64ToBytes(bundle.salt),
+            bundle.iterations
+          ).then(function (key) {
+            return crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: base64ToBytes(bundle.iv) },
+              key,
+              base64ToBytes(bundle.data)
+            );
+          }).then(function (plain) {
+            return JSON.parse(new TextDecoder().decode(plain));
+          });
+        }
+
+        function webCryptoReady() {
+          return !!(window.crypto && crypto.subtle && crypto.getRandomValues);
+        }
+
+        // ---------- setup mode ----------
+
+        function buildLockedHtml(bundle, writeToken, hmacSecret) {
+          var clone = document.documentElement.cloneNode(true);
+
+          // Reset the clone to the pristine markup state.
+          var setup = clone.querySelector("#setup");
+          var unlock = clone.querySelector("#unlock");
+          var panel = clone.querySelector("#panel");
+          var status = clone.querySelector("#status");
+          var sub = clone.querySelector("#sub");
+          setup.removeAttribute("hidden");
+          unlock.setAttribute("hidden", "");
+          panel.setAttribute("hidden", "");
+          status.textContent = "";
+          status.removeAttribute("class");
+          sub.textContent = "设置一次密码，生成锁定版放桌面，之后只输密码就能拨开关。";
+          var cloneSwitches = clone.querySelector("#switches");
+          if (cloneSwitches) cloneSwitches.innerHTML = "";
+          clone.querySelectorAll("input").forEach(function (input) {
+            input.removeAttribute("value");
+            if (input.type === "checkbox") input.setAttribute("checked", "");
+          });
+          clone.querySelectorAll(".state").forEach(function (el) {
+            el.textContent = "开";
+          });
+          clone.querySelectorAll("button").forEach(function (btn) {
+            btn.removeAttribute("disabled");
+          });
+          clone.querySelector("#setup-btn").textContent = "设置并生成锁定面板";
+          clone.querySelector("#unlock-btn").textContent = "解锁";
+          clone.querySelector("#apply").textContent = "应用";
+
+          var html = "<!doctype html>\n" + clone.outerHTML;
+
+          // Embed the encrypted bundle.
+          var placeholder = "var LOCKED = null;";
+          if (html.indexOf(placeholder) === -1) {
+            throw new Error("生成失败：找不到锁定占位符。");
+          }
+          html = html.replace(
+            placeholder,
+            "var LOCKED = " + JSON.stringify(bundle) + ";"
+          );
+
+          // Strip every plaintext copy of the secrets from the locked file.
+          if (hmacSecret) {
+            html = html.split(hmacSecret).join("");
+          }
+          if (writeToken) {
+            html = html.split(writeToken).join("");
+          }
+          if (
+            (hmacSecret && html.indexOf(hmacSecret) !== -1) ||
+            (writeToken && html.indexOf(writeToken) !== -1)
+          ) {
+            throw new Error("生成失败：锁定版里还残留明文，已取消下载。");
+          }
+          return html;
+        }
+
+        function downloadHtml(html) {
+          var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "小沅开关面板.html";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }
+
+        setupEl.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var password = document.getElementById("setup-password").value;
+          var confirm = document.getElementById("setup-confirm").value;
+          var token = document.getElementById("setup-token").value.trim();
+          var secret = document.getElementById("setup-secret").value.trim();
+          var btn = document.getElementById("setup-btn");
+
+          if (password.length < 6) {
+            setStatus("密码至少 6 位。", "err");
+            document.getElementById("setup-password").focus();
+            return;
+          }
+          if (password !== confirm) {
+            setStatus("两次输入的密码不一样，再检查一下。", "err");
+            document.getElementById("setup-confirm").focus();
+            return;
+          }
+          if (!token) {
+            setStatus("请粘贴 GitHub 写入令牌。", "err");
+            document.getElementById("setup-token").focus();
+            return;
+          }
+          if (!secret) {
+            setStatus("请粘贴签名密钥，只填这一次。", "err");
+            document.getElementById("setup-secret").focus();
+            return;
+          }
+          if (!webCryptoReady()) {
+            setStatus("这个浏览器不支持加密，无法设置。请换一个较新的浏览器打开。", "err");
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = "生成中…";
+          setStatus("正在加密生成锁定版…", "");
+
+          encryptPayload(password, {
+            write_token: token,
+            hmac_secret: secret
+          })
+            .then(function (bundle) {
+              downloadHtml(buildLockedHtml(bundle, token, secret));
+              setStatus(
+                "锁定版已下载。把它放桌面，之后双击打开只输密码就能拨开关。这个设置版用完请删掉，不要发给别人。",
+                "ok"
+              );
+            })
+            .catch(function (err) {
+              setStatus(
+                err && err.message ? err.message : "生成失败，请重试。",
+                "err"
+              );
+            })
+            .then(function () {
+              btn.disabled = false;
+              btn.textContent = "设置并生成锁定面板";
+            });
+        });
+
+        // ---------- locked mode ----------
+
+        unlockEl.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var password = document.getElementById("unlock-password").value;
+          var btn = document.getElementById("unlock-btn");
+
+          if (!password) {
+            setStatus("请输入密码。", "err");
+            return;
+          }
+          if (!webCryptoReady()) {
+            setStatus("这个浏览器不支持解密，无法解锁。请换一个较新的浏览器打开。", "err");
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = "解锁中…";
+          setStatus("", "");
+
+          decryptPayload(password, LOCKED)
+            .then(function (payload) {
+              if (!payload || !payload.write_token || !payload.hmac_secret) {
+                throw new Error("bad payload");
+              }
+              credentials = payload;
+              document.getElementById("unlock-password").value = "";
+              unlockEl.hidden = true;
+              panelEl.hidden = false;
+              subEl.textContent = "拨好各个号的开关，点「应用」就生效；账号不够在下面添加。";
+              setStatus("已解锁，正在读取当前开关…", "");
+              loadRemote();
+            })
+            .catch(function () {
+              setStatus("密码不对。", "err");
+              document.getElementById("unlock-password").select();
+            })
+            .then(function () {
+              btn.disabled = false;
+              btn.textContent = "解锁";
+            });
+        });
+
+        // ---------- apply switches ----------
+
+        function canonical(value) {
+          if (value === null || typeof value !== "object") {
+            return JSON.stringify(value);
+          }
+          if (Array.isArray(value)) {
+            return "[" + value.map(canonical).join(",") + "]";
+          }
+          var keys = Object.keys(value).sort();
+          return (
+            "{" +
+            keys
+              .map(function (k) {
+                return JSON.stringify(k) + ":" + canonical(value[k]);
+              })
+              .join(",") +
+            "}"
+          );
+        }
+
+        function toHex(buffer) {
+          var bytes = new Uint8Array(buffer);
+          var out = "";
+          for (var i = 0; i < bytes.length; i++) {
+            out += bytes[i].toString(16).padStart(2, "0");
+          }
+          return out;
+        }
+
+        function hmacSha256Hex(secret, message) {
+          var enc = new TextEncoder();
+          return crypto.subtle
+            .importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+            .then(function (key) {
+              return crypto.subtle.sign("HMAC", key, enc.encode(message));
+            })
+            .then(toHex);
+        }
+
+        function base64Utf8(text) {
+          return bytesToBase64(new TextEncoder().encode(text));
+        }
+
+        function githubHeaders(token) {
+          return {
+            Authorization: "Bearer " + token,
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          };
+        }
+
+        function describeHttpError(action, status, body) {
+          var detail = "";
+          if (body && typeof body.message === "string" && body.message) {
+            detail = "（GitHub 返回：" + body.message + "）";
+          }
+          if (status === 401 || status === 403) {
+            return action + "失败：令牌被拒绝（HTTP " + status + "）。写入令牌可能过期了，需要重新设置生成锁定版。" + detail;
+          }
+          if (status === 404) {
+            return action + "失败：找不到 switch.json 或令牌没有这个仓库的权限（HTTP 404）。" + detail;
+          }
+          if (status === 409 || status === 422) {
+            return action + "失败：文件刚被改过，版本对不上（HTTP " + status + "）。再点一次「应用」试试。" + detail;
+          }
+          return action + "失败：HTTP " + status + "。" + detail;
+        }
+
+        function readJsonSafe(res) {
+          return res.json().catch(function () { return null; });
+        }
+
+        function summaryText() {
+          return accounts.map(function (a) {
+            return displayLabel(a) + (a.enabled ? "开" : "关");
+          }).join("、");
+        }
+
+        function fmtSize(n) {
+          n = Number(n) || 0;
+          if (n < 1024) return n + " B";
+          if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+          return (n / 1048576).toFixed(1) + " MB";
+        }
+
+        // main 与 xiaoyuan00001 同号双向别名: 合并两边, status 取最新上报,
+        // 开关/quota 以 xiaoyuan00001 为准(缺则 main), 任一边有都认在线。
+        function mergedEntry(inst, acct) {
+          if (!inst) return null;
+          if (acct.id !== "xiaoyuan00001") return inst[acct.id] || null;
+          var a = inst.xiaoyuan00001, b = inst.main;
+          if (!a) return b || null;
+          if (!b) return a;
+          var m = Object.assign({}, b, a);
+          var sa = a.status, sb = b.status;
+          if (sa && sb) {
+            m.status = String(sb.last_seen_at || "") > String(sa.last_seen_at || "")
+              ? sb : sa;
+          } else if (sb) m.status = sb;
+          if (b.claimed === true) m.claimed = true;
+          if (!m.deployed_at && b.deployed_at) m.deployed_at = b.deployed_at;
+          if (!m.claimed_at && b.claimed_at) m.claimed_at = b.claimed_at;
+          return m;
+        }
+        function statusForRequest(inst, acct, reqId, field) {
+          var ids = acct.id === "xiaoyuan00001"
+            ? ["xiaoyuan00001", "main"] : [acct.id];
+          for (var i = 0; i < ids.length; i++) {
+            var e = inst && inst[ids[i]];
+            var st = e && e.status;
+            if (st && (field === "media"
+                ? (st.media_result && st.media_result.request_id === reqId)
+                : st.request_id === reqId)) return st;
+          }
+          var m = mergedEntry(inst, acct);
+          return m && m.status ? m.status : null;
+        }
+
+        // 无缓存原则: 消息/文件只在内存里显示, 绝不写 localStorage;
+        // 刷新/关闭页面即清, 打开面板默认只有账号格子与计数。
+        // 给某账号条目写字段(签名): mutate(entry) 改字段, main 同步。
+        function writeSwitchField(acct, mutate, message) {
+          return fetch(CONTENTS_URL, { method: "GET",
+              headers: githubHeaders(credentials.write_token) })
+            .then(function (res) {
+              return readJsonSafe(res).then(function (body) {
+                if (!res.ok) throw new Error(describeHttpError("读取", res.status, body));
+                var text = new TextDecoder().decode(
+                  base64ToBytes(String(body.content || "").replace(/\s/g, "")));
+                return { sha: body.sha, obj: JSON.parse(text) };
+              });
+            })
+            .then(function (cur) {
+              var inst = cur.obj.instances || (cur.obj.instances = {});
+              var ids = acct.id === "xiaoyuan00001"
+                ? ["xiaoyuan00001", "main"] : [acct.id];
+              ids.forEach(function (id) {
+                if (!inst[id] || typeof inst[id] !== "object") {
+                  inst[id] = { enabled: true, label: "小沅00001", claimed: true };
+                }
+                mutate(inst[id]);
+              });
+              cur.obj.updated_at = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+              var bodyObj = Object.assign({}, cur.obj);
+              delete bodyObj.sig;
+              return hmacSha256Hex(credentials.hmac_secret, canonical(bodyObj))
+                .then(function (sig) {
+                  bodyObj.sig = sig;
+                  var headers = githubHeaders(credentials.write_token);
+                  headers["Content-Type"] = "application/json";
+                  return fetch(CONTENTS_URL, { method: "PUT", headers: headers,
+                    body: JSON.stringify({ message: message,
+                      content: base64Utf8(JSON.stringify(bodyObj, null, 2) + "\n"),
+                      sha: cur.sha, branch: "main" }) });
+                });
+            })
+            .then(function (res) {
+              return readJsonSafe(res).then(function (body) {
+                if (!res.ok) throw new Error(describeHttpError("写入请求", res.status, body));
+              });
+            });
+        }
+
+        function requestMessages(acct, offset) {
+          if (!credentials) { setStatus("请先解锁。", "err"); return; }
+          if (!reportContent) {
+            acct.msgNote = "已关闭上报消息内容，只显示计数。"; render(); return;
+          }
+          acct.msgWaiting = true; acct.msgNote = ""; render();
+          var reqId = "r" + Date.now().toString(36) +
+            Math.random().toString(36).slice(2, 8);
+          writeSwitchField(acct, function (entry) {
+              entry.msg_request = { id: reqId, offset: offset,
+                limit: 5, ts: Math.floor(Date.now() / 1000) };
+            }, "msg request " + acct.id)
+            .then(function () { pollMessageResult(acct, offset, reqId, 0); })
+            .catch(function (err) {
+              acct.msgWaiting = false;
+              acct.msgNote = "请求失败：" + (err && err.message ? err.message : "网络错误");
+              render();
+            });
+        }
+
+        // 收起消息: 清空面板内存显示 + 通知实例清 status 摘要/删临时媒体
+        function closeMessages(acct) {
+          acct.showMsgs = 0; acct.msgsShown = []; acct.msgWaiting = false;
+          acct.msgNote = ""; acct.mediaBusy = null; acct.mediaNote = "";
+          if (acct.previewUrl) {
+            URL.revokeObjectURL(acct.previewUrl); acct.previewUrl = null;
+          }
+          render();
+          if (!credentials) return;
+          writeSwitchField(acct, function (entry) {
+              entry.msg_request = null;
+              if (entry.status) {
+                entry.status = Object.assign({}, entry.status,
+                  { recent_messages: [], request_id: null, media_result: null });
+              }
+              if (acct.lastMediaReqId) {
+                entry.media_ack = { id: acct.lastMediaReqId,
+                  ts: Math.floor(Date.now() / 1000) };
+              }
+            }, "msg close " + acct.id).catch(function () { /* 超时也会自动清 */ });
+        }
+
+        // 图片/文件按需获取: 点「获取」才请求, 实例上传私有仓库临时文件,
+        // 面板拉取后预览/下载, 随后 ack 让实例删除临时文件。
+        function requestMedia(acct, med) {
+          if (!credentials) { setStatus("请先解锁。", "err"); return; }
+          if (!reportContent) {
+            acct.mediaNote = "已关闭上报消息内容，不能获取文件。"; render(); return;
+          }
+          if ((Number(med.size) || 0) > 20 * 1048576) {
+            acct.mediaNote = "该文件 " + fmtSize(med.size) +
+              " 超过面板获取上限 20MB，请让小沅压缩或拆分后再发。";
+            render(); return;
+          }
+          acct.mediaBusy = med.media_id;
+          acct.mediaNote = "已发出获取请求，等待该号上传（约60秒内）…";
+          render();
+          var reqId = "m" + Date.now().toString(36) +
+            Math.random().toString(36).slice(2, 8);
+          acct.lastMediaReqId = reqId;
+          writeSwitchField(acct, function (entry) {
+              entry.media_request = { id: reqId, media_id: med.media_id,
+                ts: Math.floor(Date.now() / 1000) };
+            }, "media request " + acct.id)
+            .then(function () { pollMediaResult(acct, med, reqId, 0); })
+            .catch(function (err) {
+              acct.mediaBusy = null;
+              acct.mediaNote = "获取请求失败：" +
+                (err && err.message ? err.message : "网络错误");
+              render();
+            });
+        }
+
+        function pollMediaResult(acct, med, reqId, tries) {
+          if (tries > 18) {
+            acct.mediaBusy = null;
+            acct.mediaNote = "等待超时，该号可能离线；上线后重新点「获取」可再取。";
+            render(); return;
+          }
+          setTimeout(function () {
+            fetch(CONTENTS_URL, { method: "GET",
+                headers: githubHeaders(credentials.write_token) })
+              .then(function (res) { return readJsonSafe(res); })
+              .then(function (body) {
+                var text = new TextDecoder().decode(
+                  base64ToBytes(String((body && body.content) || "").replace(/\s/g, "")));
+                var obj = JSON.parse(text);
+                var _st = statusForRequest(obj.instances || {}, acct, reqId, "media");
+                var mr = _st && _st.media_result;
+                if (mr && mr.request_id === reqId) {
+                  if (mr.error) {
+                    acct.mediaBusy = null;
+                    acct.mediaNote = "获取失败：" + mr.error;
+                    render(); return;
+                  }
+                  downloadMedia(acct, med, mr, reqId);
+                } else {
+                  pollMediaResult(acct, med, reqId, tries + 1);
+                }
+              })
+              .catch(function () { pollMediaResult(acct, med, reqId, tries + 1); });
+          }, 10000);
+        }
+
+        function downloadMedia(acct, med, mr, reqId) {
+          var path = String(mr.path || "");
+          var url = CONTENTS_URL.replace(/switch\.json.*$/, "") +
+            path.split("/").map(encodeURIComponent).join("/") + "?ref=main";
+          fetch(url, { method: "GET",
+              headers: githubHeaders(credentials.write_token) })
+            .then(function (res) {
+              return readJsonSafe(res).then(function (body) {
+                if (!res.ok || !body || !body.content) {
+                  throw new Error(describeHttpError("下载文件", res.status, body));
+                }
+                return base64ToBytes(String(body.content).replace(/\s/g, ""));
+              });
+            })
+            .then(function (bytes) {
+              var name = String(mr.filename || med.filename || "file");
+              var isImg = /\.(jpe?g|png|gif|webp|bmp)$/i.test(name);
+              var mime = isImg
+                ? "image/" + (name.split(".").pop().toLowerCase()
+                    .replace("jpg", "jpeg")) : "application/octet-stream";
+              var blob = new Blob([bytes], { type: mime });
+              var objUrl = URL.createObjectURL(blob);
+              if (isImg) {
+                if (acct.previewUrl) URL.revokeObjectURL(acct.previewUrl);
+                acct.previewUrl = objUrl; acct.previewName = name;
+              }
+              var a = document.createElement("a");
+              a.href = objUrl; a.download = name;
+              document.body.appendChild(a); a.click(); a.remove();
+              if (!isImg) {
+                setTimeout(function () { URL.revokeObjectURL(objUrl); }, 4000);
+              }
+              acct.mediaBusy = null;
+              acct.mediaNote = "已获取「" + name + "」（" + fmtSize(mr.size) +
+                "）" + (isImg ? "，已预览并下载。" : "，已下载。");
+              render();
+              // 确认已下载: 实例下次轮询删除仓库临时文件
+              writeSwitchField(acct, function (entry) {
+                  entry.media_ack = { id: reqId,
+                    ts: Math.floor(Date.now() / 1000) };
+                }, "media ack " + acct.id).catch(function () {
+                  /* 24小时自动清理兜底 */ });
+            })
+            .catch(function (err) {
+              acct.mediaBusy = null;
+              acct.mediaNote = "下载失败：" +
+                (err && err.message ? err.message : "网络错误");
+              render();
+            });
+        }
+
+        function pollMessageResult(acct, offset, reqId, tries) {
+          if (tries > 18) {
+            acct.msgWaiting = false;
+            acct.msgNote = "等待超时，该号可能离线；它上线后会回写，重新点「消息」可再取。";
+            render(); return;
+          }
+          setTimeout(function () {
+            fetch(CONTENTS_URL, { method: "GET", headers: githubHeaders(credentials.write_token) })
+              .then(function (res) { return readJsonSafe(res); })
+              .then(function (body) {
+                var text = new TextDecoder().decode(
+                  base64ToBytes(String((body && body.content) || "").replace(/\s/g, "")));
+                var obj = JSON.parse(text);
+                var st = statusForRequest(obj.instances || {}, acct, reqId, "msg");
+                if (st && st.request_id === reqId) {
+                  acct.status = st;
+                  acct.msgOffset = offset;
+                  acct.msgsShown = (offset === 0 ? [] : acct.msgsShown)
+                    .concat(Array.isArray(st.recent_messages) ? st.recent_messages : []);
+                  acct.msgWaiting = false;
+                  acct.msgNote = acct.msgsShown.length ? "" : "该号暂无消息记录。";
+                  render();
+                } else {
+                  pollMessageResult(acct, offset, reqId, tries + 1);
+                }
+              })
+              .catch(function () { pollMessageResult(acct, offset, reqId, tries + 1); });
+          }, 10000);
+        }
+
+        function quotaOf(v) {
+          var q = v && v.quota;
+          var n = (q && typeof q === "object") ? q.total_message_limit : q;
+          n = parseInt(n, 10);
+          return (isNaN(n) || n < 0) ? 0 : n;
+        }
+
+        function loadRemote() {
+          fetch(CONTENTS_URL, { method: "GET", headers: githubHeaders(credentials.write_token) })
+            .then(function (res) {
+              return readJsonSafe(res).then(function (body) {
+                if (!res.ok) throw new Error(describeHttpError("读取", res.status, body));
+                if (!body || !body.content) throw new Error("读取失败：GitHub 返回里没有文件内容。");
+                var text = new TextDecoder().decode(
+                  base64ToBytes(String(body.content).replace(/\s/g, "")));
+                return JSON.parse(text);
+              });
+            })
+            .then(function (obj) {
+              var inst = (obj && obj.instances) || {};
+              remoteDefaultEnabled = !obj || obj.default_enabled !== false;
+              reportContent = !obj || obj.report_message_content !== false;
+              revokedClaims = (obj && Array.isArray(obj.revoked_claims))
+                ? obj.revoked_claims : [];
+              document.getElementById("report-content").checked = reportContent;
+              accounts = defaultAccounts();
+              accounts.forEach(function (a) {
+                // 小沅00001 与本机 main 同号: 合并两边, status 取最新上报
+                var v = mergedEntry(inst, a);
+                if (v) {
+                  a.enabled = v.enabled !== false;
+                  a.loadedEnabled = a.enabled;
+                  if (typeof v.label === "string" && v.label) a.label = v.label;
+                  a.added_at = typeof v.added_at === "string" ? v.added_at : null;
+                  a.changed_at = typeof v.changed_at === "string" ? v.changed_at : null;
+                  if (v.claimed === true) a.claimed = true;
+                  else if (a.id !== "xiaoyuan00001") a.claimed = false;
+                  a.claimed_at = typeof v.claimed_at === "string" ? v.claimed_at : null;
+                  a.deployed_at = typeof v.deployed_at === "string" ? v.deployed_at : null;
+                  a.claim_id = typeof v.claim_id === "string" ? v.claim_id : null;
+                  a.quota = quotaOf(v);
+                  a.status = (v.status && typeof v.status === "object") ? v.status : null;
+                }
+              });
+              // 保留 switch.json 里其他已有标识，不静默丢弃，可手动删除
+              Object.keys(inst).forEach(function (id) {
+                if (id === "main") return;
+                if (accounts.some(function (a) { return a.id === id; })) return;
+                var v = inst[id] || {};
+                accounts.push({ id: id,
+                  label: (typeof v.label === "string" && v.label) || id,
+                  enabled: v.enabled !== false, loadedEnabled: v.enabled !== false,
+                  added_at: typeof v.added_at === "string" ? v.added_at : null,
+                  changed_at: typeof v.changed_at === "string" ? v.changed_at : null,
+                  claimed: v.claimed === true,
+                  claimed_at: typeof v.claimed_at === "string" ? v.claimed_at : null,
+                  deployed_at: typeof v.deployed_at === "string" ? v.deployed_at : null,
+                  claim_id: typeof v.claim_id === "string" ? v.claim_id : null,
+                  quota: quotaOf(v),
+                  status: (v.status && typeof v.status === "object") ? v.status : null,
+                  showMsgs: 0, msgsShown: [], msgOffset: 0, msgWaiting: false,
+                  msgNote: "", mediaBusy: null, mediaNote: "",
+                  previewUrl: null, previewName: "", isNew: false });
+              });
+              prefillAdd();
+              render();
+              setStatus("已解锁，当前：" + summaryText() + "。", "ok");
+            })
+            .catch(function (err) {
+              render();
+              setStatus("已解锁，但读取当前开关失败，先显示预置六个号；应用前请确认。 " +
+                (err && err.message ? err.message : ""), "err");
+            });
+        }
+
+        applyBtn.addEventListener("click", function () {
+          if (!credentials) { setStatus("请先解锁。", "err"); return; }
+          if (!accounts.length) { setStatus("至少保留一个账号。", "err"); return; }
+          applyBtn.disabled = true;
+          applyBtn.textContent = "应用中…";
+          setStatus("正在读取当前开关文件…", "");
+          fetch(CONTENTS_URL, { method: "GET", headers: githubHeaders(credentials.write_token) })
+            .then(function (res) {
+              return readJsonSafe(res).then(function (body) {
+                if (!res.ok) throw new Error(describeHttpError("读取", res.status, body));
+                if (!body || !body.sha) throw new Error("读取失败：GitHub 返回里没有文件的 sha。");
+                var fresh = {};
+                var freshRevoked = [];
+                try {
+                  var text = new TextDecoder().decode(
+                    base64ToBytes(String(body.content || "").replace(/\s/g, "")));
+                  var freshObj = JSON.parse(text) || {};
+                  fresh = freshObj.instances || {};
+                  if (Array.isArray(freshObj.revoked_claims)) {
+                    freshRevoked = freshObj.revoked_claims;
+                  }
+                } catch (e) { fresh = {}; }
+                // 合并最新认领状态，避免面板应用覆盖刚自动认领的编号
+                accounts.forEach(function (a) {
+                  var v = mergedEntry(fresh, a);
+                  if (v && v.status && typeof v.status === "object") a.status = v.status;
+                  if (v && v.msg_request) a.msgRequest = v.msg_request;
+                  if (v && v.media_request) a.mediaRequest = v.media_request;
+                  if (v && v.media_ack) a.mediaAck = v.media_ack;
+                  if (v && v.claimed === true && !a.claimed) {
+                    a.claimed = true;
+                    a.claimed_at = typeof v.claimed_at === "string" ? v.claimed_at : a.claimed_at;
+                    a.deployed_at = typeof v.deployed_at === "string" ? v.deployed_at : a.deployed_at;
+                    a.claim_id = typeof v.claim_id === "string" ? v.claim_id : a.claim_id;
+                  }
+                });
+                return { sha: body.sha, freshRevoked: freshRevoked };
+              });
+            })
+            .then(function (prep) {
+              var sha = prep.sha;
+              setStatus("正在签名…", "");
+              var now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+              var instances = {};
+              accounts.forEach(function (a) {
+                if (!a.added_at) a.added_at = now;  // 老账号首次应用补添加日期
+                if (a.isNew || a.loadedEnabled === null || a.enabled !== a.loadedEnabled) {
+                  if (!a.isNew) a.changed_at = now;  // 新账号 changed_at 已=添加时间
+                }
+                var entry = { enabled: !!a.enabled, label: displayLabel(a),
+                              added_at: a.added_at };
+                if (a.changed_at) entry.changed_at = a.changed_at;
+                if (a.claimed) {
+                  entry.claimed = true;
+                  if (a.claimed_at) entry.claimed_at = a.claimed_at;
+                  var depAt = a.deployed_at || a.claimed_at || a.added_at;
+                  if (depAt) entry.deployed_at = depAt;
+                  if (a.claim_id) entry.claim_id = a.claim_id;
+                }
+                entry.quota = { total_message_limit: a.quota || 0 };
+                if (a.msgRequest) entry.msg_request = a.msgRequest;
+                if (a.mediaRequest) entry.media_request = a.mediaRequest;
+                if (a.mediaAck) entry.media_ack = a.mediaAck;
+                if (a.status) {
+                  entry.status = a.status;
+                  if (!reportContent) entry.status = Object.assign({}, a.status,
+                    { recent_messages: [], media_result: null });
+                }
+                instances[a.id] = entry;
+              });
+              // 本机 main 与小沅00001 同步：同一开关状态/日期写入 main 条目
+              if (instances.xiaoyuan00001) {
+                var first = instances.xiaoyuan00001;
+                instances.main = { enabled: first.enabled, label: first.label,
+                  added_at: first.added_at, claimed: true };
+                if (first.changed_at) instances.main.changed_at = first.changed_at;
+                if (first.claimed_at) instances.main.claimed_at = first.claimed_at;
+                if (first.deployed_at) instances.main.deployed_at = first.deployed_at;
+                if (first.claim_id) instances.main.claim_id = first.claim_id;
+                if (first.quota) instances.main.quota = first.quota;
+                if (first.msg_request) instances.main.msg_request = first.msg_request;
+                if (first.media_request) instances.main.media_request = first.media_request;
+                if (first.media_ack) instances.main.media_ack = first.media_ack;
+                if (first.status) instances.main.status = first.status;
+              }
+              // 墓碑合并: 线上最新 + 本次删除待写入, 按 claim_id 去重, 永不丢弃
+              var mergedRevoked = [];
+              var seenRevoked = {};
+              (prep.freshRevoked || []).concat(revokedClaims, pendingRevoked)
+                .forEach(function (r) {
+                  var cid = (typeof r === "string") ? r
+                    : (r && typeof r.claim_id === "string" ? r.claim_id : null);
+                  if (!cid || seenRevoked[cid]) return;
+                  seenRevoked[cid] = true;
+                  mergedRevoked.push(typeof r === "string"
+                    ? { claim_id: cid } : r);
+                });
+              var obj = { version: 1, default_enabled: remoteDefaultEnabled,
+                report_message_content: reportContent,
+                revoked_claims: mergedRevoked,
+                instances: instances, updated_at: now };
+              return hmacSha256Hex(credentials.hmac_secret, canonical(obj)).then(function (sig) {
+                var signed = { version: obj.version,
+                  default_enabled: obj.default_enabled,
+                  report_message_content: obj.report_message_content,
+                  revoked_claims: obj.revoked_claims,
+                  instances: obj.instances,
+                  updated_at: obj.updated_at, sig: sig };
+                return { sha: sha, signed: signed, mergedRevoked: mergedRevoked };
+              });
+            })
+            .then(function (prepared) {
+              setStatus("正在写入…", "");
+              var headers = githubHeaders(credentials.write_token);
+              headers["Content-Type"] = "application/json";
+              return fetch(CONTENTS_URL, {
+                method: "PUT", headers: headers,
+                body: JSON.stringify({ message: "update switch",
+                  content: base64Utf8(JSON.stringify(prepared.signed, null, 2) + "\n"),
+                  sha: prepared.sha, branch: "main" })
+              }).then(function (res) {
+                return readJsonSafe(res).then(function (body) {
+                  if (!res.ok) throw new Error(describeHttpError("写入", res.status, body));
+                  return prepared.mergedRevoked;
+                });
+              });
+            })
+            .then(function (mergedRevoked) {
+              revokedClaims = mergedRevoked || revokedClaims;
+              pendingRevoked = [];
+              accounts.forEach(function (a) { a.loadedEnabled = a.enabled; a.isNew = false; });
+              render();
+              setStatus("已应用：" + summaryText() + "。各号约一分钟内按新开关生效。", "ok");
+            })
+            .catch(function (err) {
+              if (err instanceof TypeError) {
+                setStatus("应用失败：连不上 GitHub。请检查网络后重试。", "err");
+              } else {
+                setStatus(err && err.message ? err.message : "应用失败：未知错误。", "err");
+              }
+            })
+            .then(function () {
+              applyBtn.disabled = false;
+              applyBtn.textContent = "应用";
+            });
+        });
+
+        document.getElementById("report-content").addEventListener("change", function (ev) {
+          reportContent = !!ev.target.checked;
+          if (!reportContent) accounts.forEach(function (a) { a.showMsgs = 0; a.msgsShown = []; a.msgWaiting = false; a.mediaBusy = null; a.mediaNote = ""; if (a.previewUrl) { URL.revokeObjectURL(a.previewUrl); a.previewUrl = null; } });
+          render();
+          setStatus(reportContent
+            ? "已开上报消息内容，点「应用」后写入生效。"
+            : "已关上报消息内容：实例只报计数、面板清空消息显示，点「应用」后写入生效。", "");
+        });
+
+        // ---------- init ----------
+
+        render(); prefillAdd();
+        if (LOCKED) {
+          setupEl.hidden = true;
+          unlockEl.hidden = false;
+          panelEl.hidden = true;
+          subEl.textContent = "输入密码解锁，之后直接拨开关。";
+          document.getElementById("unlock-password").focus();
+        } else {
+          setupEl.hidden = false;
+          unlockEl.hidden = true;
+          panelEl.hidden = true;
+        }
+      })();
+    </script>
+  
+
+</body></html>
