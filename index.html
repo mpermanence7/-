@@ -905,7 +905,7 @@
         button.upgrade-all:hover:not(:disabled) { transform: none; }
       }
     
-      /* ===== 1.5.14 卡片重设计: 右侧按钮列无竖框+底部版本/额度+四种动作夏日房间 ===== */
+      /* ===== 1.5.16 卡片重设计: 右侧按钮列无竖框+底部版本/额度+四种动作夏日房间 ===== */
       .switches { grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); }
       .row { display: grid; grid-template-columns: minmax(0,1fr) 128px;
         grid-template-areas: "main rail" "msgs msgs" "foot foot" "meta meta"; gap: 14px;
@@ -981,7 +981,7 @@
       .card-main .who { order: 1; }
       .card-main .card-pose { order: 2; }
 
-      /* 1.5.14 上传配置文件升级点击: label 原生关联 file input,
+      /* 1.5.16 上传配置文件升级点击: label 原生关联 file input,
          不靠 hidden input 程序化 click; input 视觉隐藏但可被 label 激活 */
       label.upgrade-all { flex: 0 0 auto; min-height: 50px;
         display: inline-flex; align-items: center; justify-content: center;
@@ -1006,7 +1006,7 @@
       .config-upload-status.ok { color: #137333; }
       @media (max-width: 640px) { label.upgrade-all { flex: 1 1 100%; } }
     
-      /* 1.5.14 卡片精修(主人要求): 右半人物图透明淡化不挡文字,
+      /* 1.5.16 卡片精修(主人要求): 右半人物图透明淡化不挡文字,
          按钮框固定卡片右上角半透明浮在人物旁, 所有卡统一样式 */
       .row { position: relative; overflow: hidden; }
       .card-pose { position: absolute; right: 0; top: 0; z-index: 0;
@@ -1018,7 +1018,7 @@
       .row:nth-child(4n+2) .card-pose, .row:nth-child(4n+3) .card-pose { transform: none; }
       .card-pose::after { bottom: 10px; opacity: .9; }
       .card-main, .card-msgs, .card-foot, .card-meta { position: relative; z-index: 1; }
-      /* 1.5.14: 已部署/已运行/最近在线移卡片最底部一排小字,
+      /* 1.5.16: 已部署/已运行/最近在线移卡片最底部一排小字,
          白色细小字体+深色半透明底衬托显眼 */
       .card-meta { grid-area: meta; display: block; margin-top: 2px;
         padding: 5px 12px; border-radius: 10px; text-align: center;
@@ -1052,7 +1052,7 @@
         .who .name { font-size: 19px; }
       }
 
-      /* 1.5.14 卡片: 当前版本在底部已部署框最右边 */
+      /* 1.5.16 卡片: 当前版本在底部已部署框最右边 */
       .card-foot { display: block; }
       .card-foot .quota { display: block; margin: 0; }
       .quota-line { display: flex; flex-wrap: wrap; align-items: baseline;
@@ -1062,7 +1062,7 @@
         line-height: 1.6; font-weight: 750; color: var(--xy-ink);
         white-space: nowrap; }
 
-      /* 1.5.14: 删每日消耗行; 当前版本与总额度上限同排同字号;
+      /* 1.5.16: 删每日消耗行; 当前版本与总额度上限同排同字号;
          人物贴彻底右边; 最后上线行移卡片最顶部最小字;
          底层标识缩小在名字正下方 */
       .card-pose { right: 0; width: 34%; background-position: right 8%;
@@ -1076,7 +1076,7 @@
       @media (max-width: 640px) { .card-pose { width: 42%; }
         .who .usage { margin-right: 146px; } }
 
-      /* 1.5.14追加: 按钮框再往右收紧变小字不变; 人物贴最右边透明化 */
+      /* 1.5.16追加: 按钮框再往右收紧变小字不变; 人物贴最右边透明化 */
       .card-rail { right: 4px; top: 8px; width: 104px; padding: 4px 2px; gap: 6px; }
       .card-rail .del { min-height: 34px; padding: 4px 2px; font-size: 14px; }
       .card-pose { right: 0; opacity: .55; }
@@ -1085,7 +1085,7 @@
       @media (max-width: 640px) { .card-main { padding-right: 116px; }
         .who .usage { margin-right: 116px; } }
 
-      /* 1.5.14 整卡背景: 夏日房间铺满整张卡片含中间, 不留白色空白块 */
+      /* 1.5.16 整卡背景: 夏日房间铺满整张卡片含中间, 不留白色空白块 */
       .row { background-color: #f7e8d2;
         background-image:
           linear-gradient(100deg, rgba(255,226,178,.78) 0%, rgba(255,214,188,.62) 42%, rgba(238,220,248,.45) 78%, rgba(232,222,250,.30) 100%),
@@ -1099,7 +1099,7 @@
       .card-main, .card-msgs, .card-foot, .card-meta, .card-rail { position: relative; z-index: 2; }
       .card-pose { z-index: 1; }
 
-      /* 1.5.14: 按钮贴卡片右框边; 顶部信息横着一排贴顶显示不竖叠 */
+      /* 1.5.16: 按钮贴卡片右框边; 顶部信息横着一排贴顶显示不竖叠 */
       .row { padding-top: 36px; }
       .card-rail { right: 2px; top: 38px; width: 104px; padding: 4px 0; }
       .who .usage { position: absolute; top: -30px; left: -8px; right: -138px;
@@ -1112,7 +1112,7 @@
         .who .usage { top: -28px; left: -6px; right: -136px; font-size: 9px; }
       }
 
-      /* 1.5.14追加: 底层标识在名字+在线正下方更小字; 版本号进底部框最右边白字小字同字号 */
+      /* 1.5.16追加: 底层标识在名字+在线正下方更小字; 版本号进底部框最右边白字小字同字号 */
       .who .code { font-size: 9.5px; line-height: 1.35; margin: 0 0 2px 62px; }
       .card-meta { display: flex; flex-direction: row; flex-wrap: nowrap;
         align-items: center; gap: 10px; text-align: left; }
@@ -1121,7 +1121,7 @@
         font-size: 11px; font-weight: 300; line-height: 1.55; letter-spacing: .04em;
         white-space: nowrap; }
 
-      /* 1.5.14 消息框不溢出: 完整在卡片框内、左对齐贴左、高度自适应不留大片空白 */
+      /* 1.5.16 消息框不溢出: 完整在卡片框内、左对齐贴左、高度自适应不留大片空白 */
       .row { box-sizing: border-box; max-width: 100%; overflow: hidden; }
       .card-msgs { box-sizing: border-box; width: 100%; max-width: 100%;
         min-width: 0; overflow: hidden; margin: 0; padding: 0; text-align: left; }
@@ -1132,13 +1132,13 @@
         overflow-wrap: anywhere; word-break: break-word; }
       .msgs .media-preview { max-width: 100%; height: auto; }
       .row:has(.card-msgs:not(:empty)) .card-main { min-height: 0; }
-      /* 1.5.14 额度真机回传显示 */
+      /* 1.5.16 额度真机回传显示 */
       .quota-real { display: block; font-size: 15.5px; line-height: 1.65;
         overflow-wrap: anywhere; word-break: break-word; }
       .quota-real .qr-wait { color: var(--xy-muted); }
       .quota-real .qr-err { color: #b3261e; }
 
-      /* 1.5.14 消息框只占左边避开按钮列; 加载更多在下方不压字 */
+      /* 1.5.16 消息框只占左边避开按钮列; 加载更多在下方不压字 */
       .card-msgs { width: calc(100% - 118px); max-width: calc(100% - 118px);
         margin-right: 118px; }
       .msgs { padding-bottom: 14px; }
@@ -1149,7 +1149,7 @@
           max-width: calc(100% - 112px); margin-right: 112px; }
       }
 
-      /* 1.5.14 卡片修复: 完整头像/已部署在线旁同行/底层标识紧挨名字/
+      /* 1.5.16 卡片修复: 完整头像/已部署在线旁同行/底层标识紧挨名字/
          消竖形长方形框/背景人物保留 */
       .who .name { display: flex; flex-wrap: nowrap; align-items: center;
         gap: 8px; white-space: nowrap; padding-right: 0; }
@@ -1169,7 +1169,7 @@
         background-position: right 8%; }
       @media (max-width: 640px) { .card-pose { width: 42%; } }
 
-      /* 1.5.14 消息框半透明不挡背景人物; 圆形小叉叉关闭 */
+      /* 1.5.16 消息框半透明不挡背景人物; 圆形小叉叉关闭 */
       .msgs { position: relative; background: rgba(255,253,248,.42) !important;
         border: 1px solid rgba(160,120,80,.28);
         backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
@@ -1183,7 +1183,7 @@
         line-height: 1; display: inline-flex; align-items: center;
         justify-content: center; cursor: pointer; }
 
-      /* 1.5.14 顶部上移: 最后在线字条/头像/名字在线已部署/底层标识尽量贴最顶部 */
+      /* 1.5.16 顶部上移: 最后在线字条/头像/名字在线已部署/底层标识尽量贴最顶部 */
       .row { padding-top: 26px; }
       .who .usage { top: -24px; }
       .card-main { margin-top: -6px; }
@@ -1192,7 +1192,7 @@
       @media (max-width: 640px) { .row { padding-top: 24px; }
         .who .usage { top: -22px; } .card-rail { top: 26px; } }
     
-      /* 1.5.14 编号名与底层标识左对齐; 在线已部署徽章与头像框垂直居中;
+      /* 1.5.16 编号名与底层标识左对齐; 在线已部署徽章与头像框垂直居中;
          消息框加大只占左边半透明不挡按钮 */
       .who .name { height: 48px; align-items: center; }
       .who .name .badge { transform: translateY(-4px); }
@@ -1207,7 +1207,7 @@
         .msgs { max-height: 300px; }
       }
 
-      /* 1.5.14: 右边小人物清理掉只留背景大人物完整不裁脸;
+      /* 1.5.16: 右边小人物清理掉只留背景大人物完整不裁脸;
          已部署徽章露出不被挡; 额度在卡片最底部醒目显示 */
       .card-pose { display: none !important; }
       .row { background-size: auto, auto, auto, auto, auto 100%;
@@ -1222,7 +1222,7 @@
         border: 1px solid rgba(120,90,60,.35); }
       .quota-real { font-weight: 700; color: #3d2f66; }
 
-      /* 1.5.14 重新布局: 顶部贴顶无大空白; 按钮列与头部对齐平移;
+      /* 1.5.16 重新布局: 顶部贴顶无大空白; 按钮列与头部对齐平移;
          消息框上移拉满左列不挡开关开字不突出; 额度圆形叉叉 */
       .row { padding: 8px 10px 10px; gap: 6px 8px; align-items: start;
         grid-template-columns: minmax(0,1fr) 104px;
@@ -1257,7 +1257,7 @@
         .msgs { max-height: 320px; }
       }
 
-      /* 1.5.14 顶部框重排: 头像+六按钮居中一排不掉第二排;
+      /* 1.5.16 顶部框重排: 头像+六按钮居中一排不掉第二排;
          检测到版本包文字放框最下面横着一排字看得清 */
       .upgrade-bar { display: flex; flex-direction: column; align-items: center;
         flex-wrap: nowrap; gap: 10px; padding: 14px 16px 12px;
@@ -1396,7 +1396,7 @@
 
         // In the locked copy this placeholder is replaced with the encrypted
         // bundle {salt, iv, data, iterations} (base64). Null = setup mode.
-        var LOCKED = {"salt":"lfCLSqgbV1icyeUgFTGgQg==","iv":"VD/F6mgxicXCG9Ub","data":"fytQFdgLxnq2Ai2Gt3835u4mza8saehe5HyHmybe28AdxpJ8dlr1nAEZ4jp9jrApBGh3LfqfL8dHfJ1wV+7eG3nh731DbEq7r+4aqNnCnvvmFv2SkWNnM2Cg7e12QG2tT7fYy+LYppehXt1C6VZBNXqmRato8YWc9CeNLdjoqHoiDQ2SXWUwdWw1jB51xcAXgYjNmKWJ/S/yu7OuDoyRqoLDUbyAUiDOxmcYWCN5VDTny7ZFPriiZ/5yYvubfgJ6yGUznyuE1gIMyfqct4TXDg==","iterations":600000};
+        var LOCKED = {"salt":"H88Cev5s1GcdpIcHqUS88g==","iv":"vlY/DiWhv+lXm5u/","data":"YwbDh5jV4Av5Z82nYsjPpkhBIuiXSalHx65PVBjd3zp/fsuPGnsW4jgd4ykXqTbbBO9F3ca6bt8eUj9Ac1ZIxlVO3EdAtY+MODFq/ONrJ2yA+5dkJ1kGT9nSQCThGpAVmTN+vVocBWDwVHM5bxUYgYU3W80kfL/7lkBlqZCwPq8wsSlLLYQnzZlDc27ZaevrIAG1nYVc8fZ3VyfSAAQF1ltdTm4MUfIrPYMm9E/+roDq3NxZjWqveqp/6ninuP6p6gG403rwzJj0sionVpQmiw==","iterations":600000};
 
 
         var CONTENTS_URL =
@@ -1496,11 +1496,11 @@
         var upgradeManifest = null;
         var upgradeManifestState = "idle"; // idle|loading|ok|none
         var pendingUpgrade = null;
-        // 1.5.14 上传配置文件升级: 解析缓存只在内存, 锁定/完成/失败即清。
+        // 1.5.16 上传配置文件升级: 解析缓存只在内存, 锁定/完成/失败即清。
         var configUploadBusy = false;
         var configUploadCache = null;
         var lastUpgradeRequest = null; // 线上已有/刚写入的 upgrade_request
-        // 1.5.14: 未应用更改/写入串行/状态刷新/自动锁定守卫。
+        // 1.5.16: 未应用更改/写入串行/状态刷新/自动锁定守卫。
         // panelDirty=true 时自动刷新绝不覆盖本地拨动; 手动刷新先确认丢弃。
         // 所有 switch.json 写入(apply/消息/媒体/清除)经同一队列串行,
         // 防并发 PUT 互相覆盖请求字段(sha 冲突重试只作兜底)。
@@ -1870,7 +1870,7 @@
           statusEl.textContent = text;
           statusEl.className = kind || "";
         }
-        // 1.5.14: 上传配置的提示同步写到升级栏按钮旁(用户看得见),
+        // 1.5.16: 上传配置的提示同步写到升级栏按钮旁(用户看得见),
         // 不只写页面底部的 #status(点击时常在屏幕外, 像没反应)。
         function setConfigUploadStatus(text, kind) {
           if (configUploadStatusEl) {
@@ -1920,7 +1920,7 @@
           accounts.forEach(function (acct) {
             var row = document.createElement("div");
             row.className = "row";
-            // 1.5.14: 左信息 / 右侧按钮框固定右边透明 / 底部版本+额度
+            // 1.5.16: 左信息 / 右侧按钮框固定右边透明 / 底部版本+额度
             var main = document.createElement("div"); main.className = "card-main";
             var pose = document.createElement("span"); pose.className = "card-pose";
             pose.setAttribute("aria-hidden", "true");
@@ -1994,7 +1994,7 @@
                    : _ageMin >= 60 ? Math.floor(_ageMin/60) + "小时" + (_ageMin%60) + "分钟"
                    : _ageMin + "分钟") +
                   (_dead ? "（疑似已死亡：云端唤醒不了/账号封禁等，请检查该号）" : "") : "");
-            // 1.5.14: 不再显示添加/最近变更; 已部署行移卡片最底部
+            // 1.5.16: 不再显示添加/最近变更; 已部署行移卡片最底部
             var _future = futureFields(acct);
             if (_future.length) {
               deployed.textContent += " · ⚠️未来时间报警：" +
@@ -2048,7 +2048,7 @@
             }
             who.insertBefore(usage, name);
             var quotaBox = document.createElement("span"); quotaBox.className = "quota";
-            // 1.5.14: 点额度真机回传真实额度百分比, 不再显示累计估算行
+            // 1.5.16: 点额度真机回传真实额度百分比, 不再显示累计估算行
             var qReal = document.createElement("span");
             qReal.className = "quota-real";
             if (acct.quotaWaiting) {
@@ -2108,7 +2108,7 @@
               : (upState.kind === "pending" ? "↑" : "•"))));
             upPill.appendChild(upIcon);
             upPill.appendChild(document.createTextNode(upState.text));
-            // 1.5.14: 卡上不显示可回退/可覆盖/未升级等提示条,
+            // 1.5.16: 卡上不显示可回退/可覆盖/未升级等提示条,
             // 只留当前版本; 仅升级中/失败待重试仍提示。
             if (upState.kind === "upgrading" ||
                 upState.kind === "failed") upLine.appendChild(upPill);
@@ -2721,7 +2721,7 @@
             "}"
           );
         }
-        // 旧桥浮点签名兜底(1.5.14): 旧桥把额度百分比 100.0/2.0
+        // 旧桥浮点签名兜底(1.5.16): 旧桥把额度百分比 100.0/2.0
         // 按 Python 写法签名, JS 解析后变 100/2 验签必失败。
         // 验签先试新口径, 不符再试百分比整数写成 x.0 的旧口径;
         // 桥升级后写回即修复, 面板自身写入永远用新口径。
@@ -3548,7 +3548,7 @@
           }
         }
 
-        /* CONFIG-UPLOAD-TEST-START 上传配置文件升级(1.5.14, 主人自助升级,
+        /* CONFIG-UPLOAD-TEST-START 上传配置文件升级(1.5.16, 主人自助升级,
            Muse 用不了时也能升): 解锁后点「上传配置文件升级」选本地
            完整配置文件 txt, 只在浏览器本地解析, 绝不上传配置文件
            原文/绝不传公开仓库; 只提取白名单文件(与 upgrade.py
@@ -3563,7 +3563,7 @@
           "bridge.py", "reply_and_wait.py", "notify.py", "pending.py",
           "wait_media.py", "make_export.py", "upgrade.py",
           "supervisor.sh", "STYLE.md", "README.md", "VERSION.txt"];
-        /* 1.5.14: 配置文件上传不设大小上限(用户要求), 完整性仍由
+        /* 1.5.16: 配置文件上传不设大小上限(用户要求), 完整性仍由
            段哈希/清单哈希/全文哈希校验保证, 不以大小拒收。 */
         function configUploadError(msg) {
           var e = new Error(msg);
@@ -3728,7 +3728,7 @@
             })
             .then(function () { return pkg; });
         }
-        // 任意版本可发布(1.5.14 写死): 配置高于当前=升级、等于
+        // 任意版本可发布(1.5.16 写死): 配置高于当前=升级、等于
         // 当前=覆盖重装、低于当前=回退旧版, 都放行不设版本门;
         // 回退(含混合里有号要回退)发布前二次确认警告。
         function configVersionRelation(version, deployedVersions,
@@ -3931,7 +3931,7 @@
           }
           var epoch = panelEpoch;
           var creds = credentials;
-          // 1.5.14: 关系标签必须存外层变量。pkg 只活在解析那段
+          // 1.5.16: 关系标签必须存外层变量。pkg 只活在解析那段
           // .then 回调作用域里, 发布成功回调再引用 pkg 会抛
           // ReferenceError 把发布成功显示成红字报错。
           var publishedRelationLabel = "应用";
@@ -4898,7 +4898,7 @@
             }, "msg close " + acct.id).catch(function () { /* 超时也会自动清 */ });
         }
 
-        // 额度真机回传(1.5.14): 点「额度」签名写 quota_request, 该号
+        // 额度真机回传(1.5.16): 点「额度」签名写 quota_request, 该号
         // Muse 被唤醒查真实额度回写 status.quota_result, 面板轮询显示
         // 真实百分比; 不显示累计估算行, 查不到/超时如实提示。
         function fmtQuotaResult(qr) {
@@ -5375,7 +5375,7 @@
           }, 10000);
         }
 
-        /* 词元估算额度(1.5.14): 新字段 total_token_limit_wan
+        /* 词元估算额度(1.5.16): 新字段 total_token_limit_wan
            单位万词元(0=不限); 旧 total_message_limit 是累计条数
            上限, 迁移期原样保留按条数判定, 绝不把旧数字当万
            词元。quotaOf 返回万词元上限, legacyQuotaOf 返回旧
@@ -6349,6 +6349,7 @@
                 a._preserveMalformed = false;
                 a._shutdownMalformed = false;
                 a._toggledAt = null; a._prevChangedAt = undefined;
+                a._prevEnabledAt = undefined;
                 clearLocalRawStatus(a);
               });
               render();
@@ -6420,7 +6421,7 @@
           });
         document.getElementById("lock-panel")
           .addEventListener("click", function () { lockPanel(); });
-        // 1.5.14: 上传配置文件升级点击: label for 原生关联
+        // 1.5.16: 上传配置文件升级点击: label for 原生关联
         // file input, 点击由浏览器直接打开选文件窗口, 不再靠
         // hidden input 程序化 click; 守卫时 preventDefault 拦下,
         // 放行时立刻在按钮旁给可见提示。
@@ -6453,7 +6454,7 @@
             handleConfigFile(f || null);
           });
         }
-        // 1.5.14: 已解锁面板内明显入口重新生成锁定版(更新面板外观后
+        // 1.5.16: 已解锁面板内明显入口重新生成锁定版(更新面板外观后
         // 不必再找设置版文件): 凭内存凭据, 只需输自己密码。
         document.getElementById("regen-locked")
           .addEventListener("click", function () {
